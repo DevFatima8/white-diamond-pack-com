@@ -10,6 +10,7 @@ import { settingsSchema } from '@/lib/validation/admin';
 import { formatPrice } from '@/lib/utils';
 import type { Settings } from '@/lib/settings';
 import type { SettingKey } from '@/data/default-settings';
+import ImageUploader from './ImageUploader';
 import { Button, Card, CardHeader, Field, Input, Textarea } from './ui';
 
 const SOCIALS: { key: SettingKey; label: string; placeholder: string }[] = [
@@ -83,11 +84,36 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
       </Card>
 
       <Card>
-        <CardHeader title="Bank transfer details" description="Shown to customers who choose Bank Transfer, and on invoices" />
-        <div className="p-5">
-          <Field label="Bank details" htmlFor="bank_details" error={err('bank_details')} hint="One item per line (bank, account title, account number, IBAN…)">
-            <Textarea id="bank_details" rows={6} value={values.bank_details} onChange={(e) => set('bank_details', e.target.value)} invalid={!!err('bank_details')} className="font-mono text-[13px]" />
+        <CardHeader title="Bank transfer details" description="Shown when customers pay by bank transfer — account info, QR code, and payment instructions" />
+        <div className="grid gap-5 p-5 sm:grid-cols-2">
+          <Field label="Bank name" htmlFor="bank_name" error={err('bank_name')}>
+            <Input id="bank_name" value={values.bank_name} onChange={(e) => set('bank_name', e.target.value)} invalid={!!err('bank_name')} />
           </Field>
+          <Field label="Account title" htmlFor="bank_account_title" error={err('bank_account_title')}>
+            <Input id="bank_account_title" value={values.bank_account_title} onChange={(e) => set('bank_account_title', e.target.value)} invalid={!!err('bank_account_title')} />
+          </Field>
+          <Field label="Account number" htmlFor="bank_account_number" error={err('bank_account_number')}>
+            <Input id="bank_account_number" value={values.bank_account_number} onChange={(e) => set('bank_account_number', e.target.value)} invalid={!!err('bank_account_number')} className="font-mono" dir="ltr" />
+          </Field>
+          <Field label="IBAN" htmlFor="bank_iban" error={err('bank_iban')} hint="Optional">
+            <Input id="bank_iban" value={values.bank_iban} onChange={(e) => set('bank_iban', e.target.value)} invalid={!!err('bank_iban')} className="font-mono" dir="ltr" />
+          </Field>
+          <div className="sm:col-span-2">
+            <Field label="Payment QR code" htmlFor="bank_qr_image" error={err('bank_qr_image')} hint="Upload the bank app QR image customers can scan">
+              <ImageUploader
+                value={values.bank_qr_image ? [values.bank_qr_image] : []}
+                onChange={(imgs) => set('bank_qr_image', imgs[0] ?? '')}
+                folder="bank"
+                max={1}
+                invalid={!!err('bank_qr_image')}
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label="Extra instructions" htmlFor="bank_details" error={err('bank_details')} hint="Shown below account details — e.g. upload screenshot on confirmation page">
+              <Textarea id="bank_details" rows={3} value={values.bank_details} onChange={(e) => set('bank_details', e.target.value)} invalid={!!err('bank_details')} />
+            </Field>
+          </div>
         </div>
       </Card>
 

@@ -40,6 +40,8 @@ export async function POST(request: NextRequest) {
       select: {
         orderNumber: true,
         status: true,
+        paymentMethod: true,
+        paymentProofUrl: true,
         total: true,
         createdAt: true,
         _count: { select: { items: true } },
@@ -54,6 +56,8 @@ export async function POST(request: NextRequest) {
       data: orders.map((o) => ({
         orderNumber: o.orderNumber,
         status: o.status,
+        paymentMethod: o.paymentMethod,
+        hasPaymentProof: !!o.paymentProofUrl,
         total: o.total,
         createdAt: o.createdAt.toISOString(),
         itemCount: o._count.items,

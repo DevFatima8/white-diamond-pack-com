@@ -9,6 +9,7 @@ import { ORDER_STATUSES, ORDER_STATUS_META, PAYMENT_METHOD_LABEL, isOrderStatus 
 import { formatPkMobile, normalizePkMobile } from '@/lib/phone';
 import { Card, EmptyState, Input, PageHeader, buttonClass } from '@/components/admin/ui';
 import OrderStatusBadge from '@/components/admin/OrderStatusBadge';
+import PaymentProofBadge from '@/components/admin/PaymentProofBadge';
 import Pagination, { parsePage } from '@/components/admin/Pagination';
 
 export const metadata: Metadata = { title: 'Orders' };
@@ -53,7 +54,19 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     orderBy: { createdAt: 'desc' },
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
-    include: { _count: { select: { items: true } } },
+    select: {
+      id: true,
+      orderNumber: true,
+      customerName: true,
+      phone: true,
+      city: true,
+      paymentMethod: true,
+      paymentProofUrl: true,
+      status: true,
+      total: true,
+      createdAt: true,
+      _count: { select: { items: true } },
+    },
   });
 
   const countFor = (s: OrderStatus) => grouped.find((g) => g.status === s)?._count ?? 0;
@@ -155,7 +168,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
                       <div className="text-xs tabular-nums text-brand-muted">{formatPkMobile(o.phone)}</div>
                     </td>
                     <td className="px-4 py-3 text-brand-muted">{o.city}</td>
-                    <td className="px-4 py-3 text-brand-muted">{PAYMENT_METHOD_LABEL[o.paymentMethod]}</td>
+                    <td className="px-4 py-3">
+                      <div className="text-brand-muted">{PAYMENT_METHOD_LABEL[o.paymentMethod]}</div>
+                      {o.paymentMethod === 'BANK_TRANSFER' && (
+                        <div className="mt-1">
+                          <PaymentProofBadge
+                            uploaded={!!o.paymentProofUrl}
+                            awaiting={o.status === 'PENDING'}
+                          />
+                        </div>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-right tabular-nums">
                       <div className="font-semibold">{formatPrice(o.total)}</div>
                       <div className="text-xs text-brand-muted">
@@ -163,7 +186,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <OrderStatusBadge status={o.status} />
+                      <OrderStatusBadge
+                        status={o.status}
+                        paymentMethod={o.paymentMethod}
+                        hasPaymentProof={!!o.paymentProofUrl}
+                      />
                     </td>
                   </tr>
                 ))}
