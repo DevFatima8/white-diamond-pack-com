@@ -119,6 +119,9 @@ model Order {
   notes          String?       @db.Text
   paymentMethod  PaymentMethod @default(COD)
   status         OrderStatus   @default(PENDING)
+  /// Customer-uploaded bank transfer screenshot (Cloudinary URL).
+  paymentProofUrl String?      @db.Text
+  paymentProofAt  DateTime?
   subtotal       Int
   deliveryCharge Int           @default(0)
   total          Int
