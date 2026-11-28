@@ -87,5 +87,4 @@ export const orderHistoryStore = {
 
   clear() {
     write(EMPTY);
-  },
-};
+  },};
