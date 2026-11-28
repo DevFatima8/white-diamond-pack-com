@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import db from '@/lib/db';
 import { getAdminSession } from '@/lib/auth';
+import { formatBankTransferText, getBankTransferDisplay } from '@/lib/bank';
 import { getSettings } from '@/lib/settings';
 import { formatPrice } from '@/lib/utils';
 import { formatDate } from '@/lib/dates';
@@ -127,10 +128,10 @@ export default async function InvoicePage({ params }: { params: Params }) {
           </dl>
         </div>
 
-        {order.paymentMethod === 'BANK_TRANSFER' && settings.bank_details && (
+        {order.paymentMethod === 'BANK_TRANSFER' && (
           <section className="mt-8 rounded-xl border border-brand-border p-4 text-sm print:break-inside-avoid">
             <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-brand-secondary">Bank details</h2>
-            <p className="whitespace-pre-line">{settings.bank_details}</p>
+            <p className="whitespace-pre-line">{formatBankTransferText(getBankTransferDisplay(settings))}</p>
           </section>
         )}
 

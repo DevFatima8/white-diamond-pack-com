@@ -15,7 +15,7 @@ interface Uploading {
 }
 
 /** Upload one file to Cloudinary through our API. Returns the image URL. */
-async function uploadFile(file: File, folder: 'products' | 'categories' | 'gallery'): Promise<string> {
+async function uploadFile(file: File, folder: 'products' | 'categories' | 'gallery' | 'bank'): Promise<string> {
   const body = new FormData();
   body.append('file', file);
   const res = await fetch(`/api/admin/upload?folder=${folder}`, { method: 'POST', body });
@@ -41,7 +41,7 @@ export default function ImageUploader({
 }: {
   value: string[];
   onChange: (next: string[]) => void;
-  folder: 'products' | 'categories' | 'gallery';
+  folder: 'products' | 'categories' | 'gallery' | 'bank';
   max?: number;
   invalid?: boolean;
 }) {

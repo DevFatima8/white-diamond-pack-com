@@ -7,6 +7,7 @@ import { dayKey, formatDate, formatDateTime, lastNDays, startOfDayPKT } from '@/
 import { PAYMENT_METHOD_LABEL } from '@/lib/orders';
 import { Card, CardHeader, EmptyState, PageHeader } from '@/components/admin/ui';
 import OrderStatusBadge from '@/components/admin/OrderStatusBadge';
+import PaymentProofBadge from '@/components/admin/PaymentProofBadge';
 import SalesChart, { type DailySales } from '@/components/admin/SalesChart';
 
 export const metadata: Metadata = { title: 'Dashboard' };
@@ -28,7 +29,18 @@ export default async function DashboardPage() {
     db.order.findMany({
       orderBy: { createdAt: 'desc' },
       take: 10,
-      include: { _count: { select: { items: true } } },
+      select: {
+        id: true,
+        orderNumber: true,
+        customerName: true,
+        city: true,
+        paymentMethod: true,
+        paymentProofUrl: true,
+        status: true,
+        total: true,
+        createdAt: true,
+        _count: { select: { items: true } },
+      },
     }),
     db.order.findMany({
       where: { ...notCancelled, createdAt: { gte: since } },
@@ -168,10 +180,21 @@ export default async function DashboardPage() {
                       </div>
                     </td>
                     <td className="px-5 py-3 text-brand-muted">{o.city}</td>
-                    <td className="px-5 py-3 text-brand-muted">{PAYMENT_METHOD_LABEL[o.paymentMethod]}</td>
+                    <td className="px-5 py-3">
+                      <div className="text-brand-muted">{PAYMENT_METHOD_LABEL[o.paymentMethod]}</div>
+                      {o.paymentMethod === 'BANK_TRANSFER' && (
+                        <div className="mt-1">
+                          <PaymentProofBadge uploaded={!!o.paymentProofUrl} awaiting={o.status === 'PENDING'} />
+                        </div>
+                      )}
+                    </td>
                     <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatPrice(o.total)}</td>
                     <td className="px-5 py-3">
-                      <OrderStatusBadge status={o.status} />
+                      <OrderStatusBadge
+                        status={o.status}
+                        paymentMethod={o.paymentMethod}
+                        hasPaymentProof={!!o.paymentProofUrl}
+                      />
                     </td>
                   </tr>
                 ))}

@@ -11,6 +11,7 @@ const FOLDERS = {
   products: 'whitediamond/products',
   categories: 'whitediamond/categories',
   gallery: 'whitediamond/gallery',
+  bank: 'whitediamond/bank',
 } as const;
 type FolderKey = keyof typeof FOLDERS;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;

@@ -7,7 +7,8 @@ import { useLanguage } from '@/context/LanguageContext';
 import { formatDateTime } from '@/lib/dates';
 import { fill, translations } from '@/lib/i18n/translations';
 import { ORDER_STATUS_META } from '@/lib/orders';
-import type { OrderStatus } from '@prisma/client';
+import type { OrderStatus, PaymentMethod } from '@prisma/client';
+import { customerOrderStatusLabel } from '@/lib/order-status-label';
 import { orderHistoryStore } from '@/lib/order-history-store';
 import { orderHref, routes } from '@/lib/routes';
 import { cn, formatPrice } from '@/lib/utils';
@@ -15,6 +16,8 @@ import { cn, formatPrice } from '@/lib/utils';
 interface OrderRow {
   orderNumber: string;
   status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  hasPaymentProof: boolean;
   total: number;
   createdAt: string;
   itemCount: number;
@@ -24,8 +27,6 @@ interface OrderRow {
 export default function OrderHistoryView() {
   const { t } = useLanguage();
   const th = t?.orderHistory || translations.en.orderHistory;
-  const statusLabels = t.order.statuses;
-
   const saved = useSyncExternalStore(orderHistoryStore.subscribe, orderHistoryStore.getSnapshot, orderHistoryStore.getServerSnapshot);
 
   const [rows, setRows] = useState<OrderRow[] | null>(null);
@@ -137,10 +138,15 @@ export default function OrderHistoryView() {
                       <p className="mt-1 text-xs text-brand-muted">
                         {formatDateTime(new Date(order.createdAt))} · {fill(th.items, { n: order.itemCount })}
                       </p>
+                      {order.paymentMethod === 'BANK_TRANSFER' && order.status === 'PENDING' && (
+                        <p className="mt-0.5 text-[11px] font-semibold text-brand-secondary">
+                          {order.hasPaymentProof ? th.proofUploaded : th.proofMissing}
+                        </p>
+                      )}
                     </div>
                     <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold', meta.badge)}>
                       <span className={cn('h-1.5 w-1.5 rounded-full', meta.dot)} aria-hidden />
-                      {statusLabels[order.status]}
+                      {customerOrderStatusLabel(t.order, order.status, order.paymentMethod, order.hasPaymentProof)}
                     </span>
                   </div>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-4">
@@ -176,5 +182,4 @@ export default function OrderHistoryView() {
         )}
       </div>
     </div>
-  );
-}
+  );}

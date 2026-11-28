@@ -8,5 +8,4 @@ export default function RememberOrder({ orderNumber, token }: { orderNumber: str
   useEffect(() => {
     orderHistoryStore.add(orderNumber, token);
   }, [orderNumber, token]);
-  return null;
-}
+  return null;}
