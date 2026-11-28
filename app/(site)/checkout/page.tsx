@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getBankTransferDisplay } from '@/lib/bank';
 import { getSiteSettings } from '@/lib/site-data';
 import { settingNumber } from '@/lib/settings';
 import CheckoutView from '@/components/checkout/CheckoutView';
@@ -10,7 +11,7 @@ export default async function CheckoutPage() {
   return (
     <CheckoutView
       delivery={{ charge: settingNumber(settings, 'delivery_charge'), threshold: settingNumber(settings, 'free_delivery_threshold') }}
-      bankDetails={settings.bank_details}
+      bankDisplay={getBankTransferDisplay(settings)}
     />
   );
 }

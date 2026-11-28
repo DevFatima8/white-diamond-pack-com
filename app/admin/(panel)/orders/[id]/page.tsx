@@ -9,6 +9,7 @@ import { PAYMENT_METHOD_LABEL } from '@/lib/orders';
 import { formatPkMobile, whatsappLink } from '@/lib/phone';
 import { Card, CardHeader, PageHeader, buttonClass } from '@/components/admin/ui';
 import OrderStatusBadge from '@/components/admin/OrderStatusBadge';
+import OrderPaymentProof from '@/components/admin/OrderPaymentProof';
 import OrderStatusSelect from '@/components/admin/OrderStatusSelect';
 
 type Params = Promise<{ id: string }>;
@@ -39,7 +40,12 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-3">
-            Order #{order.orderNumber} <OrderStatusBadge status={order.status} />
+            Order #{order.orderNumber}{' '}
+            <OrderStatusBadge
+              status={order.status}
+              paymentMethod={order.paymentMethod}
+              hasPaymentProof={!!order.paymentProofUrl}
+            />
           </span>
         }
         description={`Placed ${formatDateTime(order.createdAt)} · last updated ${formatDateTime(order.updatedAt)}`}
@@ -112,8 +118,21 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
 
         <div className="space-y-6">
           <Card className="p-5">
-            <OrderStatusSelect orderId={order.id} orderNumber={order.orderNumber} initial={order.status} />
-            <p className="mt-2 text-xs text-brand-muted">Changes are saved immediately.</p>
+            {order.paymentMethod === 'BANK_TRANSFER' ? (
+              <OrderPaymentProof
+                orderId={order.id}
+                orderNumber={order.orderNumber}
+                status={order.status}
+                paymentMethod={order.paymentMethod}
+                proofUrl={order.paymentProofUrl}
+                proofAt={order.paymentProofAt}
+              />
+            ) : (
+              <>
+                <OrderStatusSelect orderId={order.id} orderNumber={order.orderNumber} initial={order.status} />
+                <p className="mt-2 text-xs text-brand-muted">Changes are saved immediately.</p>
+              </>
+            )}
           </Card>
 
           <Card>
