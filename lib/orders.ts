@@ -23,6 +23,24 @@ export function isOrderStatus(value: string | undefined | null): value is OrderS
   return !!value && (ORDER_STATUSES as string[]).includes(value);
 }
 
+export type OrderStatusContext = {
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  hasPaymentProof: boolean;
+};
+
+/** Shorter status copy when an order is still PENDING (COD vs bank transfer). */
+export function adminPendingStatusLabel(ctx: OrderStatusContext): string | null {
+  if (ctx.status !== 'PENDING') return null;
+  if (ctx.paymentMethod === 'COD') return 'Awaiting call (COD)';
+  if (ctx.hasPaymentProof) return 'Verify payment';
+  return 'Awaiting transfer';
+}
+
+export function adminOrderStatusLabel(ctx: OrderStatusContext): string {
+  return adminPendingStatusLabel(ctx) ?? ORDER_STATUS_META[ctx.status].label;
+}
+
 /**
  * Next order number, e.g. "WD-1001". Must be called INSIDE the transaction that
  * creates the order: the increment locks the counter row until the transaction

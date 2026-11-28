@@ -49,9 +49,20 @@ const socialUrl = z
   .max(300)
   .refine((v) => v === '' || /^https:\/\/\S+$/.test(v), 'Must start with https:// (or leave empty to hide)');
 
+const optionalImageUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === '' || imageUrlSchema.safeParse(v).success, 'Enter a valid image URL');
+
 export const settingsSchema = z.object({
   [SETTING_KEYS.deliveryCharge]: wholeRupeesString,
   [SETTING_KEYS.freeDeliveryThreshold]: wholeRupeesString,
+  [SETTING_KEYS.bankName]: z.string().trim().max(120),
+  [SETTING_KEYS.bankAccountTitle]: z.string().trim().max(120),
+  [SETTING_KEYS.bankAccountNumber]: z.string().trim().max(80),
+  [SETTING_KEYS.bankIban]: z.string().trim().max(80),
+  [SETTING_KEYS.bankQrImage]: optionalImageUrl,
   [SETTING_KEYS.bankDetails]: z.string().trim().max(2000),
   [SETTING_KEYS.whatsappNumber]: z
     .string()

@@ -4,11 +4,15 @@ import Link from 'next/link';
 import { ArrowRight, CalendarDays, Check, CreditCard, Hash, MapPin, Phone, Truck } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { fill } from '@/lib/i18n/translations';
+import { customerOrderStatusLabel } from '@/lib/order-status-label';
 import { contactIconText } from '@/lib/icon-colors';
 import { formatPkMobile, whatsappLink } from '@/lib/phone';
 import { routes } from '@/lib/routes';
+import type { BankTransferDisplay } from '@/lib/bank';
 import { formatPrice } from '@/lib/utils';
 import BrandIcon from '@/components/layout/BrandIcon';
+import BankTransferInfo from './BankTransferInfo';
+import PaymentProofUpload from './PaymentProofUpload';
 
 export interface ConfirmationData {
   orderNumber: string;
@@ -25,7 +29,19 @@ export interface ConfirmationData {
   items: { id: string; productName: string; unitPrice: number; quantity: number; lineTotal: number }[];
 }
 
-export default function OrderConfirmation({ order, bankDetails, whatsapp }: { order: ConfirmationData; bankDetails: string; whatsapp: string }) {
+export default function OrderConfirmation({
+  order,
+  bankDisplay,
+  whatsapp,
+  accessToken,
+  paymentProofUrl,
+}: {
+  order: ConfirmationData;
+  bankDisplay: BankTransferDisplay;
+  whatsapp: string;
+  accessToken: string;
+  paymentProofUrl: string | null;
+}) {
   const { t } = useLanguage();
   const to = t.order;
   const total = formatPrice(order.total);
@@ -80,11 +96,11 @@ export default function OrderConfirmation({ order, bankDetails, whatsapp }: { or
           </div>
         </section>
 
-        {order.paymentMethod === 'BANK_TRANSFER' && bankDetails && (
-          <section className="mt-6 rounded-2xl border border-brand-border bg-brand-tint p-6 text-brand-ink">
+        {order.paymentMethod === 'BANK_TRANSFER' && (
+          <section className="mt-6 rounded-2xl border border-brand-border bg-white p-6 shadow-level-1">
             <h2 className="font-heading text-lg font-bold">{fill(to.bankTitle, { total })}</h2>
-            <p className="mt-2 whitespace-pre-line text-sm text-brand-ink" dir="ltr">{bankDetails}</p>
-            <p className="mt-3 text-xs text-brand-muted">{to.bankNote}</p>
+            <BankTransferInfo display={bankDisplay} hint={to.bankNote} />
+            <PaymentProofUpload orderNumber={order.orderNumber} token={accessToken} initialUrl={paymentProofUrl} />
           </section>
         )}
 
@@ -94,7 +110,11 @@ export default function OrderConfirmation({ order, bankDetails, whatsapp }: { or
             <dl className="space-y-3 text-sm">
               <Row icon={Hash} label={to.number} value={`#${order.orderNumber}`} />
               <Row icon={CalendarDays} label={to.date} value={order.createdAt} />
-              <Row icon={Truck} label={to.status} value={to.statuses[order.status]} />
+              <Row
+                icon={Truck}
+                label={to.status}
+                value={customerOrderStatusLabel(to, order.status, order.paymentMethod, !!paymentProofUrl)}
+              />
               <Row icon={CreditCard} label={to.payment} value={order.paymentMethod === 'COD' ? t.checkout.cod : t.checkout.bank} />
             </dl>
             <div className="mt-5 rounded-xl bg-brand-surface p-5 text-sm">
