@@ -13,17 +13,20 @@ import { deliveryFor, type DeliverySettings } from '@/lib/delivery';
 import { fill, translations } from '@/lib/i18n/translations';
 import { unitName } from '@/lib/i18n/units';
 import { formatPkMobile } from '@/lib/phone';
+import { orderHistoryStore } from '@/lib/order-history-store';
 import { orderHref, routes } from '@/lib/routes';
 import { cn, formatPrice } from '@/lib/utils';
 import { orderCustomerSchema } from '@/lib/validation/order';
+import type { BankTransferDisplay } from '@/lib/bank';
 import CartSummary from '@/components/cart/CartSummary';
+import BankTransferInfo from './BankTransferInfo';
 
 type Step = 1 | 2 | 3;
 type Payment = 'COD' | 'BANK_TRANSFER';
 type FieldKey = 'name' | 'phone' | 'email' | 'city' | 'address';
 const OTHER = '__other__';
 
-export default function CheckoutView({ delivery, bankDetails }: { delivery: DeliverySettings; bankDetails: string }) {
+export default function CheckoutView({ delivery, bankDisplay }: { delivery: DeliverySettings; bankDisplay: BankTransferDisplay }) {
   const router = useRouter();
   const { items, lines, subtotal, loadingProducts, clear } = useCart();
   const { t, isRTL } = useLanguage();
@@ -76,6 +79,7 @@ export default function CheckoutView({ delivery, bankDetails }: { delivery: Deli
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.data) {
         setPlaced(true); // show a spinner instead of the (now empty) cart
+        orderHistoryStore.add(json.data.orderNumber, json.data.token);
         clear(); // the order is saved — empty the cart
         router.replace(orderHref(json.data.orderNumber, json.data.token));
         return; // keep the button busy while the confirmation page loads
@@ -292,11 +296,8 @@ export default function CheckoutView({ delivery, bankDetails }: { delivery: Deli
                       </label>
                     ))}
                   </div>
-                  {payment === 'BANK_TRANSFER' && bankDetails && (
-                    <div className="mt-3 rounded-xl border border-brand-border bg-brand-tint p-5 text-sm text-brand-ink">
-                      <p className="mb-1 font-semibold">{tk.bankDetails}</p>
-                      <p className="whitespace-pre-line text-brand-ink" dir="ltr">{bankDetails}</p>
-                    </div>
+                  {payment === 'BANK_TRANSFER' && (
+                    <BankTransferInfo display={bankDisplay} heading={tk.bankDetails} hint={tk.bankPayAfter} />
                   )}
                 </fieldset>
 

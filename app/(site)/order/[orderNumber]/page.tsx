@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import db from '@/lib/db';
 import { formatDateTime } from '@/lib/dates';
 import { verifyOrderToken } from '@/lib/order-token';
+import { getBankTransferDisplay } from '@/lib/bank';
 import { getSiteSettings } from '@/lib/site-data';
 import OrderConfirmation, { OrderNotFound } from '@/components/checkout/OrderConfirmation';
+import RememberOrder from '@/components/orders/RememberOrder';
 
 export const dynamic = 'force-dynamic';
 // Private page: never index, never send the URL (with its token) to other sites.
@@ -32,7 +34,9 @@ export default async function OrderPage({ params, searchParams }: { params: Para
   }
 
   return (
-    <OrderConfirmation
+    <>
+      <RememberOrder orderNumber={order.orderNumber} token={token!} />
+      <OrderConfirmation
       order={{
         orderNumber: order.orderNumber,
         createdAt: formatDateTime(order.createdAt),
@@ -47,8 +51,11 @@ export default async function OrderPage({ params, searchParams }: { params: Para
         total: order.total,
         items: order.items.map((i) => ({ id: i.id, productName: i.productName, unitPrice: i.unitPrice, quantity: i.quantity, lineTotal: i.lineTotal })),
       }}
-      bankDetails={settings.bank_details}
+      bankDisplay={getBankTransferDisplay(settings)}
       whatsapp={settings.whatsapp_number}
+      accessToken={token!}
+      paymentProofUrl={order.paymentProofUrl}
     />
+    </>
   );
 }
